@@ -1,17 +1,33 @@
 <?php
+
 namespace App\View\Components;
+
+use App\Models\Category;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+
 class CategoryCard extends Component
 {
     /**
+     * The category instance.
+     */
+    public Category $category;
+
+    /**
+     * Optional CSS class for styling.
+     */
+    public string $class;
+
+    /**
      * Create a new component instance.
      */
-    public function __construct(
-    public array $category,
-    public string $class = ''
-    ) {}
+    public function __construct(Category $category, string $class = '')
+    {
+        $this->category = $category;
+        $this->class = $class;
+    }
+
     /**
      * Get the view / contents that represent the component.
      */

@@ -67,6 +67,5 @@ Route::put('/cart/{id}', [CartController::class, 'update'])
 /**
  * Contacto
  */
-Route::get('/contact', function () {
-    return view('contact');
-})->name('contact');
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+
