@@ -3,7 +3,7 @@
     <div class="container mx-auto px-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-                <h5 class="text-xl font-bold mb-4">🛍 KernelBot.AI</h5>
+                <h5 class="text-xl font-bold mb-4">🛍 Digital AiStep</h5>
                 <p class="text-gray-400">Encuentra las mejores ofertas para tu asistente de IA</p>
             </div>
             <div>

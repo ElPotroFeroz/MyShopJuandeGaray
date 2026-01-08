@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.public')
 
 @section('title', 'Bienvenido - Mi Tienda')
 
@@ -15,7 +15,7 @@
     <section class="hero-gradient text-white py-20">
         <div class="container mx-auto px-6 text-center">
             <h2 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
-                Bienvenido a KernelBot.AI
+                Bienvenido a Digital AiStep
             </h2>
 
             <p class="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">

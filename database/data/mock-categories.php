@@ -8,9 +8,9 @@ return [
  ],
  2 => [
  'id' => 2,
- 'name' => 'AIbot',
+ 'name' => 'AI',
  'slug' => 'aibot',
- 'description' => 'Chatbot con IA entrenada con los datos proporcionados por el cliente'
+ 'description' => 'Asistentes con IA o procesos empresariales automatizados con IA'
  ],
  3 => [
  'id' => 3,

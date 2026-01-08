@@ -21,7 +21,7 @@ return [
  'name' => 'AIchatBot Robin',
  'description' => 'ChatBot con IA integrada y entrenado con los datos del cliente para respuestas inteligentes.',
  'price' => 230.99,
- 'category_id' => 1,
+ 'category_id' => 2,
  'offer_id' => 1 // Tiene la oferta 1 (ejemplo 20% descuento)
  ]
 ];

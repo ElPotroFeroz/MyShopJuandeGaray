@@ -1,0 +1,27 @@
+[90m= [39m[34;4mApp\Models\Product[39;24m {#6191
+    [34mid[39m: [35m1[39m,
+    [34mname[39m: "[32mChatBot Atom[39m",
+    [34mdescription[39m: "[32mChatBot programado para mensajes y respuestas automáticas en WhatsApp, Instagram, Telegram y Meta.[39m",
+    [34mprice[39m: [35m121[39m,
+    [34mcategory_id[39m: [35m1[39m,
+    [34moffer_id[39m: [35m1[39m,
+    [34mcreated_at[39m: "[32m2025-12-15 16:50:51[39m",
+    [34mupdated_at[39m: "[32m2025-12-15 16:50:51[39m",
+    [34mcategory[39m: [34;4mApp\Models\Category[39;24m {#6225
+      [34mid[39m: [35m1[39m,
+      [34mname[39m: "[32mChatbot[39m",
+      [34mslug[39m: "[32mbot[39m",
+      [34mdescription[39m: "[32mChatbot sin IA para mensajes automatizados[39m",
+      [34mcreated_at[39m: "[32m2025-12-15 16:50:51[39m",
+      [34mupdated_at[39m: "[32m2025-12-15 16:50:51[39m",
+    },
+    [34moffer[39m: [34;4mApp\Models\Offer[39;24m {#6194
+      [34mid[39m: [35m1[39m,
+      [34mname[39m: "[32mOferta Especial Navidad[39m",
+      [34mdiscount_percentage[39m: [35m20[39m,
+      [34mdescription[39m: "[32mDescuento especial en productos seleccionados.[39m",
+      [34mcreated_at[39m: "[32m2025-12-15 16:50:51[39m",
+      [34mupdated_at[39m: "[32m2025-12-15 16:50:51[39m",
+    },
+  }
+

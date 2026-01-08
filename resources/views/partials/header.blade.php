@@ -5,7 +5,7 @@
             <!-- Logo -->
             <div class="flex items-center space-x-4">
                 <a href="{{ route('welcome') }}" class="text-2xl font-bold textprimary-600">
-                🛍 KernelBot.AI
+                🛍 Digital AiStep
                 </a>
             </div>
             <!-- Navegación usando partial -->

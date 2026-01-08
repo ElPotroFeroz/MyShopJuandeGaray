@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.public')
 @section('title', $product->name . ' - Mi Tienda')
 
 @section('content')
