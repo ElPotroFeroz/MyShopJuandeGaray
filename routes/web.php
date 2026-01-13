@@ -6,6 +6,7 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\WishlistController;
 /*
 |-------------------------------------------------------------------------
 | Web Routes
@@ -28,10 +29,12 @@ Route::get('/products-on-sale', [ProductController::class, 'onSale'])->name('pro
 Route::resource('products', ProductController::class)->only(['index', 'show']);
 // Rutas de ofertas (solo lectura)
 Route::resource('offers', OfferController::class)->only(['index', 'show']);
-// Rutas básicas del carrito de compras
-// NOTA: Las rutas avanzadas (update, destroy, checkout) se añadirán en FASE 10
+// Rutas del carrito de compras (ahora completas)
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
+Route::put('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
 // ===========================================
 // RUTAS DE USUARIO AUTENTICADO (Breeze)
 // ===========================================
@@ -46,13 +49,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 // ===========================================
-// RUTAS DE ADMINISTRACIÓN (Protegidas)
+// RUTAS DE ADMINISTRACIÓN (Protegidas + Logging)
 // ===========================================
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'log.activity'])->prefix('admin')->name('admin.')->group(function () {
     // Rutas de gestión de productos
     Route::get('/products', [ProductController::class, 'adminIndex'])->name('products.index');
     Route::resource('products', ProductController::class)->except(['index', 'show']);
-    // NOTA: Las rutas de wishlist se añadirán en FASE 11
+    
+    // Rutas para la lista de deseos (Wishlist)
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/{id}', [WishlistController::class, 'store'])->name('wishlist.store');
+    Route::delete('/wishlist/{id}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
 });
 // Las rutas de autenticación (login, register, etc.) se incluyen desde aquí
 require __DIR__.'/auth.php';
