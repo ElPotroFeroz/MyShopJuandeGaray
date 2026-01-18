@@ -8,7 +8,11 @@
         <!-- Imagen del Producto -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <div class="h-96 bg-gray-200 flex items-center justify-center">
-                <span class="text-8xl">📦</span>
+                @if($product->image)
+                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover rounded-lg">
+                @else
+                    <span class="text-8xl">📦</span>
+                @endif
             </div>
         </div>
 
@@ -67,7 +71,7 @@
 
                 {{-- Botón de Wishlist (solo para usuarios autenticados) --}}
                 @auth
-                    <form action="{{ route('admin.wishlist.store', $product->id) }}" method="POST">
+                    <form action="{{ route('wishlist.store', $product->id) }}" method="POST">
                         @csrf
                         <button type="submit" class="border-2 border-red-500 text-red-500 px-6 py-3 rounded-lg hover:bg-red-500 hover:text-white transition">
                             ❤️ Guardar en Favoritos

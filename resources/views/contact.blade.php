@@ -12,22 +12,71 @@
                 <p class="text-gray-600">Estamos aquí para ayudarte. Envíanos un mensaje.</p>
             </div>
 
-            <!-- Mensaje de construcción -->
-            <div class="bg-white rounded-lg shadow-lg p-8 flex flex-col items-center justify-center">
-                <svg class="w-20 h-20 text-primary-600 mb-4 animate-bounce"
-                     fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 48 48">
-                    <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="4" fill="#e0e7ff"/>
-                    <path d="M16 32l8-8 8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    <path d="M24 16v8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                </svg>
+            <!-- Formulario de Contacto -->
+            <div class="bg-white rounded-lg shadow-lg p-8">
+                <form method="POST" action="{{ route('contact.send') }}">
+                    @csrf
 
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">¡En Construcción!</h2>
-                <p class="text-gray-500 mb-4">Estamos trabajando para traerte esta funcionalidad muy pronto.</p>
+                    <!-- Nombre -->
+                    <div class="mb-6">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ __('Nombre') }}
+                        </label>
+                        <input type="text" id="name" name="name" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                               value="{{ old('name') }}" required>
+                        @error('name')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
+                    </div>
 
-                <a href="{{ route('welcome') }}" 
-                   class="inline-block mt-2 px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition">
-                    Volver al inicio
-                </a>
+                    <!-- Email -->
+                    <div class="mb-6">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ __('Email') }}
+                        </label>
+                        <input type="email" id="email" name="email" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                               value="{{ old('email') }}" required>
+                        @error('email')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <!-- Asunto -->
+                    <div class="mb-6">
+                        <label for="subject" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ __('Asunto') }}
+                        </label>
+                        <input type="text" id="subject" name="subject" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                               value="{{ old('subject') }}" required>
+                        @error('subject')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <!-- Mensaje -->
+                    <div class="mb-6">
+                        <label for="message" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ __('Mensaje') }}
+                        </label>
+                        <textarea id="message" name="message" rows="5"
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                  required>{{ old('message') }}</textarea>
+                        @error('message')
+                            <span class="text-red-600 text-sm mt-1">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <!-- Botón Enviar -->
+                    <div class="flex justify-end">
+                        <button type="submit" 
+                                class="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition font-medium">
+                            {{ __('Enviar Mensaje') }}
+                        </button>
+                    </div>
+                </form>
             </div>
 
         </div>

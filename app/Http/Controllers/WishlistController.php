@@ -16,7 +16,7 @@ class WishlistController extends Controller
         $user = auth()->user();
         $wishlistProducts = $user->products()->with(['category', 'offer'])->get();
         
-        return view('admin.wishlist.index', [
+        return view('wishlist.index', [
             'wishlistProducts' => $wishlistProducts
         ]);
     }

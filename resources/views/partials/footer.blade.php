@@ -12,7 +12,7 @@
                     <li><a href="{{ route('welcome') }}" class="hover:text-white transition">Inicio</a></li>
                     <li><a href="{{ route('products.index') }}" class="hover:textwhite transition">Productos</a></li>
                     <li><a href="{{ route('categories.index') }}"class="hover:text-white transition">Categorías</a></li>
-                    <li><a href="#" class="hover:text-white transition">Contacto</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-white transition">Contacto</a></li>
                  </ul>
             </div>
             <div>

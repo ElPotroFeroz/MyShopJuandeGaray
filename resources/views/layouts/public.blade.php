@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-600">
     <!-- Header usando partial -->
     @include('partials.header')
     <!-- Notificaciones Flash -->
