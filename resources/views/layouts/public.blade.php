@@ -14,6 +14,10 @@
     </main>
     <!-- Footer usando partial -->
     @include('partials.footer')
+
+    <!-- Widget de Chatbot -->
+    <x-chatbot-widget />
+    
     @stack('scripts')
 </body>
 </html>

@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\ChatbotController;
 /*
 |-------------------------------------------------------------------------
 | Web Routes
@@ -36,6 +37,8 @@ Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::put('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::post('/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+// Ruta API para el chatbot
+Route::post('/api/chatbot', [ChatbotController::class, 'chat'])->name('api.chatbot');
 // ===========================================
 // RUTAS DE USUARIO AUTENTICADO (Breeze)
 // ===========================================

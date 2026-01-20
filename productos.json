@@ -1,0 +1,66 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "ChatBot Atom",
+      "description": "ChatBot programado para mensajes y respuestas automáticas en WhatsApp, Instagram, Telegram y Meta.",
+      "price": 121,
+      "currency": "EUR",
+      "offer_id": 1
+    },
+    {
+      "id": 2,
+      "name": "ChatBot Goliat",
+      "description": "ChatBot programado para mensajes y respuestas automáticas en WhatsApp, Instagram, Telegram y Meta. Puede enviar plantillas comerciales personalizadas.",
+      "price": 161,
+      "currency": "EUR",
+      "offer_id": 1
+    },
+    {
+      "id": 3,
+      "name": "AIchatBot Robin",
+      "description": "ChatBot con IA integrada y entrenado con los datos del cliente para respuestas inteligentes.",
+      "price": 231,
+      "currency": "EUR",
+      "offer_id": 1
+    },
+    {
+      "id": 4,
+      "name": "Automatización",
+      "description": "Automatización de procesos empresariales con IA conectada con MCP al sistema de tu empresa para automatización de procesos o tareas empresariales y administrativas.",
+      "price": 230,
+      "currency": "EUR",
+      "offer_id": 2
+    },
+    {
+      "id": 5,
+      "name": "Visión artificial",
+      "description": "IA entrenada para identificar objetos o realizar reconocimiento facial en tiempo real.",
+      "price": 500,
+      "currency": "EUR",
+      "offer_id": null
+    },
+    {
+      "id": 7,
+      "name": "WEBs",
+      "description": "Creamos tu página web para atraer clientes a tu negocio y vender online.",
+      "price": 100,
+      "currency": "EUR",
+      "offer_id": null
+    }
+  ],
+  "offers": [
+    {
+      "id": 1,
+      "name": "Oferta Especial Navidad",
+      "discount_percentage": 20,
+      "description": "Descuento especial en productos seleccionados."
+    },
+    {
+      "id": 2,
+      "name": "Oferta Especial Verano",
+      "discount_percentage": 20,
+      "description": "Descuento especial en productos seleccionados."
+    }
+  ]
+}
