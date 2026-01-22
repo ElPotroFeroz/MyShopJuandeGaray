@@ -9,17 +9,17 @@
             <!-- Encabezado -->
             <div class="mb-8 text-center">
                 <h1 class="text-3xl font-bold text-gray-900 mb-4">Contacta con Nosotros</h1>
-                <p class="text-gray-600">Estamos aquí para ayudarte. Envíanos un mensaje.</p>
+                <p class="text-gray-800">Estamos aquí para ayudarte. Envíanos un mensaje.</p>
             </div>
 
             <!-- Formulario de Contacto -->
-            <div class="bg-white rounded-lg shadow-lg p-8">
+            <div class="bg-black/90 rounded-lg shadow-lg p-8">
                 <form method="POST" action="{{ route('contact.send') }}">
                     @csrf
 
                     <!-- Nombre -->
                     <div class="mb-6">
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="name" class="block text-sm font-medium text-blue-700 mb-2">
                             {{ __('Nombre') }}
                         </label>
                         <input type="text" id="name" name="name" 
@@ -32,7 +32,7 @@
 
                     <!-- Email -->
                     <div class="mb-6">
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="email" class="block text-sm font-medium text-blue-700 mb-2">
                             {{ __('Email') }}
                         </label>
                         <input type="email" id="email" name="email" 
@@ -45,7 +45,7 @@
 
                     <!-- Asunto -->
                     <div class="mb-6">
-                        <label for="subject" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="subject" class="block text-sm font-medium text-blue-700 mb-2">
                             {{ __('Asunto') }}
                         </label>
                         <input type="text" id="subject" name="subject" 
@@ -58,7 +58,7 @@
 
                     <!-- Mensaje -->
                     <div class="mb-6">
-                        <label for="message" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="message" class="block text-sm font-medium text-blue-700 mb-2">
                             {{ __('Mensaje') }}
                         </label>
                         <textarea id="message" name="message" rows="5"

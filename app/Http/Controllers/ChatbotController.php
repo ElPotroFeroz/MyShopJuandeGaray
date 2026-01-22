@@ -128,7 +128,6 @@ class ChatbotController extends Controller
 
             $messagesData = $response->json();
             $messages = $messagesData['data'] ?? [];
-            Log::info("Total de mensajes: " . count($messages));
 
             // Filtrar mensajes del asistente
             $assistantMessages = array_filter($messages, function ($msg) {

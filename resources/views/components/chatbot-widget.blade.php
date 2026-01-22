@@ -32,7 +32,7 @@
             <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
                 <span class="text-primary-600 text-xl">🤖</span>
             </div>
-            <h1 class="text-lg font-bold">IA SUPERMERCADO</h1>
+            <h1 class="text-lg font-bold">AI ASSISTANT</h1>
         </header>
 
         {{-- Área de mensajes --}}
