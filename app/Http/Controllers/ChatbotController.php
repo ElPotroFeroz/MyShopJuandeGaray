@@ -10,10 +10,70 @@ use Illuminate\Support\Facades\Http;
 class ChatbotController extends Controller
 {
     /**
-     * Almacenar los threads de conversación por usuario
-     * En producción mejor usar base de datos o cache
+     * Obtener o crear thread para el usuario usando sesión
      */
-    private array $userThreads = [];
+    private function getOrCreateThread(string $apiKey): string
+    {
+        $threadId = session('chatbot.thread_id');
+        
+        if (!$threadId) {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $apiKey,
+                'Content-Type' => 'application/json',
+                'OpenAI-Beta' => 'assistants=v2',
+            ])->post('https://api.openai.com/v1/threads', []);
+
+            if (!$response->successful()) {
+                throw new \Exception("Error al crear thread: " . $response->body());
+            }
+
+            $threadData = $response->json();
+            $threadId = $threadData['id'];
+            session(['chatbot.thread_id' => $threadId]);
+        }
+
+        return $threadId;
+    }
+
+    /**
+     * Guardar mensaje en la sesión (limitado a últimos 10 mensajes)
+     */
+    private function saveMessage(string $role, string $content): void
+    {
+        $messages = collect(session('chatbot.messages', []))
+            ->push([
+                'role' => $role,
+                'content' => $content,
+                'timestamp' => now()->toIso8601String(),
+            ])
+            ->take(-10) // Limitar a últimos 10 mensajes
+            ->values()
+            ->toArray();
+
+        session(['chatbot.messages' => $messages]);
+    }
+
+    /**
+     * Obtener historial de mensajes desde la sesión
+     */
+    public function getHistory(Request $request): JsonResponse
+    {
+        try {
+            $messages = session('chatbot.messages', []);
+
+            return response()->json([
+                'history' => $messages,
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Error al obtener historial: " . $e->getMessage());
+            
+            // Si falla la sesión, devolver vacío pero indicar el error
+            return response()->json([
+                'history' => [],
+                'error' => 'No se pudo cargar el historial',
+            ], 200); // 200 porque el frontend puede manejar un array vacío
+        }
+    }
 
     /**
      * Manejar las peticiones del chatbot
@@ -25,7 +85,6 @@ class ChatbotController extends Controller
             'message' => 'required|string|max:1000',
         ]);
 
-        $userId = $request->input('userId');
         $message = $request->input('message');
         $apiKey = env('OPENAI_API_KEY');
         $assistantId = env('OPENAI_ASSISTANT_ID', 'asst_ozdq1Zke9NH89mIojWlU1F84');
@@ -39,23 +98,11 @@ class ChatbotController extends Controller
         }
 
         try {
-            // Obtener o crear thread para el usuario
-            if (!isset($this->userThreads[$userId])) {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $apiKey,
-                    'Content-Type' => 'application/json',
-                    'OpenAI-Beta' => 'assistants=v2',
-                ])->post('https://api.openai.com/v1/threads', []);
-
-                if (!$response->successful()) {
-                    throw new \Exception("Error al crear thread: " . $response->body());
-                }
-
-                $threadData = $response->json();
-                $this->userThreads[$userId] = $threadData['id'];
-            }
-
-            $threadId = $this->userThreads[$userId];
+            // Obtener o crear thread para el usuario usando sesión
+            $threadId = $this->getOrCreateThread($apiKey);
+            
+            // Guardar mensaje del usuario en la sesión
+            $this->saveMessage('user', $message);
 
             // Añadir mensaje del usuario al thread
             $response = Http::withHeaders([
@@ -145,6 +192,9 @@ class ChatbotController extends Controller
 
             $latestMessage = reset($assistantMessages);
             $reply = $latestMessage['content'][0]['text']['value'] ?? 'Lo siento, no pude generar una respuesta.';
+
+            // Guardar respuesta del asistente en la sesión
+            $this->saveMessage('assistant', $reply);
 
             Log::info("Respuesta del asistente: {$reply}");
 

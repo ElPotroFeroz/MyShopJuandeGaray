@@ -37,8 +37,9 @@ Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::put('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::post('/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
-// Ruta API para el chatbot
+// Rutas API para el chatbot
 Route::post('/api/chatbot', [ChatbotController::class, 'chat'])->name('api.chatbot');
+Route::get('/api/chatbot/history', [ChatbotController::class, 'getHistory'])->name('api.chatbot.history');
 // ===========================================
 // RUTAS DE USUARIO AUTENTICADO (Breeze)
 // ===========================================

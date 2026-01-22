@@ -1,9 +1,53 @@
 {{-- Widget de Chatbot --}}
-<div x-data="{ open: false }" x-cloak class="fixed bottom-4 right-4 z-50">
+<div x-data="{ 
+    open: false,
+    messages: [],
+    loadingHistory: false,
+    async loadHistory() {
+        if (this.messages.length > 0 || this.loadingHistory) return;
+        this.loadingHistory = true;
+        try {
+            const csrfToken = document.querySelector('meta[name=csrf-token]')?.getAttribute('content') || '';
+            const response = await fetch('/api/chatbot/history', {
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+            const data = await response.json();
+            if (data.history && data.history.length > 0) {
+                this.messages = data.history;
+                this.$nextTick(() => {
+                    const container = document.querySelector('#chatMessages');
+                    if (container) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error al cargar historial:', error);
+        } finally {
+            this.loadingHistory = false;
+        }
+    },
+    async toggleChat() {
+        this.open = !this.open;
+        if (this.open && this.messages.length === 0) {
+            await this.loadHistory();
+        }
+        if (this.open) {
+            this.$nextTick(() => {
+                const container = document.querySelector('#chatMessages');
+                if (container) {
+                    container.scrollTop = container.scrollHeight;
+                }
+            });
+        }
+    }
+}" x-cloak class="fixed bottom-4 right-4 z-50">
     {{-- Botón flotante para abrir el chat --}}
     <button 
         type="button"
-        @click="open = !open"
+        @click="toggleChat()"
         class="bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-white rounded-full p-5 shadow-2xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 w-16 h-16 flex items-center justify-center border-2 border-cyan-300/30 backdrop-blur-sm"
         style="box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), inset 0 0 20px rgba(147, 197, 253, 0.3);"
         :class="{ 'rotate-45': open }"
@@ -37,16 +81,41 @@
 
         {{-- Área de mensajes --}}
         <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
-            <div class="text-center text-gray-500 text-sm py-4">
-                <p>¡Hola! ¿En qué puedo ayudarte hoy?</p>
-            </div>
+            <template x-if="loadingHistory">
+                <div class="text-center text-gray-500 text-sm py-4">
+                    <p>Cargando conversación...</p>
+                </div>
+            </template>
+            <template x-if="!loadingHistory && messages.length === 0">
+                <div class="text-center text-gray-500 text-sm py-4">
+                    <p>¡Hola! ¿En qué puedo ayudarte hoy?</p>
+                </div>
+            </template>
+            <template x-for="(msg, index) in messages" :key="index">
+                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div :class="msg.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
+                        <template x-if="msg.role === 'assistant'">
+                            <span><strong>ElSuper:</strong> </span>
+                        </template>
+                        <span x-html="escapeHtml(msg.content)"></span>
+                    </div>
+                </div>
+            </template>
         </div>
 
         {{-- Input y botón de envío --}}
         <div class="border-t border-gray-200 p-4 bg-white">
             <div class="flex space-x-2">
-                <input type="text" id="chatInput" placeholder="¿En qué puedo ayudarte hoy?" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"/>
-                <button id="chatSendBtn" class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors">
+                <input 
+                    type="text" 
+                    id="chatInput" 
+                    placeholder="¿En qué puedo ayudarte hoy?" 
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
+                <button 
+                    id="chatSendBtn"
+                    class="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700 transition-colors"
+                >
                     Enviar
                 </button>
             </div>
@@ -68,19 +137,35 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('userId', userId);
     }
 
+    // Obtener referencia al componente Alpine
+    const getAlpineData = () => {
+        return Alpine.$data(document.querySelector('[x-data]'));
+    };
+
     const sendMessage = async () => {
         const inputText = inputElement.value.trim();
 
         if (!inputText) return false;
 
-        // Introducir en el chat los mensajes del usuario
-        messagesContainer.innerHTML += `
-            <div class="flex justify-end">
-                <div class="bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs">
-                    ${escapeHtml(inputText)}
+        const alpineData = getAlpineData();
+
+        // Agregar mensaje del usuario al array de Alpine si está disponible
+        if (alpineData && alpineData.messages) {
+            alpineData.messages.push({
+                role: 'user',
+                content: inputText,
+                timestamp: new Date().toISOString()
+            });
+        } else {
+            // Fallback: agregar directamente al DOM
+            messagesContainer.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs">
+                        ${escapeHtml(inputText)}
+                    </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
         
         // Mover scroll del chat
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -89,13 +174,22 @@ document.addEventListener('DOMContentLoaded', function() {
         inputElement.value = '';
 
         // Añadir que la IA está escribiendo
-        messagesContainer.innerHTML += `
-            <div class="flex justify-start">
-                <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
-                    <span class="italic">ElSuper: Escribiendo...</span>
+        if (alpineData && alpineData.messages) {
+            alpineData.messages.push({
+                role: 'assistant',
+                content: 'Escribiendo...',
+                timestamp: new Date().toISOString(),
+                typing: true
+            });
+        } else {
+            messagesContainer.innerHTML += `
+                <div class="flex justify-start">
+                    <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
+                        <span class="italic">ElSuper: Escribiendo...</span>
+                    </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
         
         // Mover scroll del chat
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -116,37 +210,62 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const data = await response.json();
 
-            // Borrar el mensaje de "Escribiendo..."
-            const typingMessage = messagesContainer.querySelector('.italic');
-            if (typingMessage) {
-                typingMessage.closest('.flex').remove();
-            }
-
-            // Sacar el mensaje de la IA
-            messagesContainer.innerHTML += `
-                <div class="flex justify-start">
-                    <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
-                        <strong>ElSuper:</strong> ${escapeHtml(data.reply || data.error || 'Lo siento, hubo un error.')}
+            // Remover indicador de "escribiendo" y agregar respuesta
+            if (alpineData && alpineData.messages) {
+                const typingIndex = alpineData.messages.findIndex(m => m.typing);
+                if (typingIndex !== -1) {
+                    alpineData.messages.splice(typingIndex, 1);
+                }
+                alpineData.messages.push({
+                    role: 'assistant',
+                    content: data.reply || data.error || 'Lo siento, hubo un error.',
+                    timestamp: new Date().toISOString()
+                });
+                // Recargar historial completo desde sesión para mantener sincronización
+                await alpineData.loadHistory();
+            } else {
+                // Fallback: manipulación directa del DOM
+                const typingMessage = messagesContainer.querySelector('.italic');
+                if (typingMessage) {
+                    typingMessage.closest('.flex').remove();
+                }
+                messagesContainer.innerHTML += `
+                    <div class="flex justify-start">
+                        <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
+                            <strong>ElSuper:</strong> ${escapeHtml(data.reply || data.error || 'Lo siento, hubo un error.')}
+                        </div>
                     </div>
-                </div>
-            `;
+                `;
+            }
 
         } catch (error) {
             console.error('Error:', error);
             
-            // Borrar el mensaje de "Escribiendo..."
-            const typingMessage = messagesContainer.querySelector('.italic');
-            if (typingMessage) {
-                typingMessage.closest('.flex').remove();
-            }
-
-            messagesContainer.innerHTML += `
-                <div class="flex justify-start">
-                    <div class="bg-red-100 text-red-700 rounded-lg px-4 py-2 max-w-xs">
-                        Error al enviar el mensaje. Por favor, intenta de nuevo.
+            // Remover indicador de "escribiendo" y agregar error
+            if (alpineData && alpineData.messages) {
+                const typingIndex = alpineData.messages.findIndex(m => m.typing);
+                if (typingIndex !== -1) {
+                    alpineData.messages.splice(typingIndex, 1);
+                }
+                alpineData.messages.push({
+                    role: 'assistant',
+                    content: 'Error al enviar el mensaje. Por favor, intenta de nuevo.',
+                    timestamp: new Date().toISOString(),
+                    error: true
+                });
+            } else {
+                const typingMessage = messagesContainer.querySelector('.italic');
+                if (typingMessage) {
+                    typingMessage.closest('.flex').remove();
+                }
+                messagesContainer.innerHTML += `
+                    <div class="flex justify-start">
+                        <div class="bg-red-100 text-red-700 rounded-lg px-4 py-2 max-w-xs">
+                            Error al enviar el mensaje. Por favor, intenta de nuevo.
+                        </div>
                     </div>
-                </div>
-            `;
+                `;
+            }
         }
 
         // Mover scroll del chat
@@ -159,6 +278,9 @@ document.addEventListener('DOMContentLoaded', function() {
         div.textContent = text;
         return div.innerHTML;
     }
+
+    // Hacer escapeHtml disponible para Alpine
+    window.escapeHtml = escapeHtml;
 
     btnSend.addEventListener('click', sendMessage);
     
