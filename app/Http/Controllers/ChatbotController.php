@@ -10,11 +10,21 @@ use Illuminate\Support\Facades\Http;
 class ChatbotController extends Controller
 {
     /**
+     * Obtener identificador único del usuario (autenticado o sesión)
+     */
+    private function getUserId(): string
+    {
+        return auth()->id() ?? 'guest_' . session()->getId();
+    }
+
+    /**
      * Obtener o crear thread para el usuario usando sesión
      */
     private function getOrCreateThread(string $apiKey): string
     {
-        $threadId = session('chatbot.thread_id');
+        $userId = $this->getUserId();
+        $sessionKey = "chatbot.thread_id.{$userId}";
+        $threadId = session($sessionKey);
         
         if (!$threadId) {
             $response = Http::withHeaders([
@@ -29,7 +39,7 @@ class ChatbotController extends Controller
 
             $threadData = $response->json();
             $threadId = $threadData['id'];
-            session(['chatbot.thread_id' => $threadId]);
+            session([$sessionKey => $threadId]);
         }
 
         return $threadId;
@@ -40,7 +50,10 @@ class ChatbotController extends Controller
      */
     private function saveMessage(string $role, string $content): void
     {
-        $messages = collect(session('chatbot.messages', []))
+        $userId = $this->getUserId();
+        $sessionKey = "chatbot.messages.{$userId}";
+        
+        $messages = collect(session($sessionKey, []))
             ->push([
                 'role' => $role,
                 'content' => $content,
@@ -50,7 +63,7 @@ class ChatbotController extends Controller
             ->values()
             ->toArray();
 
-        session(['chatbot.messages' => $messages]);
+        session([$sessionKey => $messages]);
     }
 
     /**
@@ -59,7 +72,9 @@ class ChatbotController extends Controller
     public function getHistory(Request $request): JsonResponse
     {
         try {
-            $messages = session('chatbot.messages', []);
+            $userId = $this->getUserId();
+            $sessionKey = "chatbot.messages.{$userId}";
+            $messages = session($sessionKey, []);
 
             return response()->json([
                 'history' => $messages,
@@ -67,11 +82,9 @@ class ChatbotController extends Controller
         } catch (\Exception $e) {
             Log::error("Error al obtener historial: " . $e->getMessage());
             
-            // Si falla la sesión, devolver vacío pero indicar el error
             return response()->json([
                 'history' => [],
-                'error' => 'No se pudo cargar el historial',
-            ], 200); // 200 porque el frontend puede manejar un array vacío
+            ], 200);
         }
     }
 
@@ -86,12 +99,12 @@ class ChatbotController extends Controller
         ]);
 
         $message = $request->input('message');
-        $apiKey = env('OPENAI_API_KEY');
-        $assistantId = env('OPENAI_ASSISTANT_ID', 'asst_ozdq1Zke9NH89mIojWlU1F84');
+        $apiKey = config('openai.api_key');
+        $assistantId = config('openai.assistant_id');
 
         // Verificar que la API key esté configurada
         if (!$apiKey) {
-            Log::error("OPENAI_API_KEY no está configurada en .env");
+            Log::error("OPENAI_API_KEY no está configurada. Verifica config/openai.php y .env");
             return response()->json([
                 'error' => 'La API de OpenAI no está configurada. Por favor, configura OPENAI_API_KEY en tu archivo .env',
             ], 500);
@@ -175,6 +188,7 @@ class ChatbotController extends Controller
 
             $messagesData = $response->json();
             $messages = $messagesData['data'] ?? [];
+            Log::info("Total de mensajes: " . count($messages));
 
             // Filtrar mensajes del asistente
             $assistantMessages = array_filter($messages, function ($msg) {

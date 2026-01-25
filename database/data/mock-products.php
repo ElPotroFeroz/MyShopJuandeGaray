@@ -11,7 +11,7 @@ return [
  2 => [
  'id' => 2,
  'name' => 'ChatBot Goliat',
- 'description' => 'ChatBot programado para mensajes y respuestasautomáticas en WhatsApp, Instagram, Telegram y Meta. Puede enviar plantillas comerciales personalizadas.',
+ 'description' => 'ChatBot programado para mensajes y respuestas automáticas en WhatsApp, Instagram, Telegram y Meta. Puede enviar plantillas comerciales personalizadas.',
  'price' => 160.99,
  'category_id' => 1,
  'offer_id' => 1 // Tiene la oferta 1 (ejemplo 20% descuento)

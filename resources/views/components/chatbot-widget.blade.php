@@ -16,12 +16,7 @@
             const data = await response.json();
             if (data.history && data.history.length > 0) {
                 this.messages = data.history;
-                this.$nextTick(() => {
-                    const container = document.querySelector('#chatMessages');
-                    if (container) {
-                        container.scrollTop = container.scrollHeight;
-                    }
-                });
+                this.scrollToBottom();
             }
         } catch (error) {
             console.error('Error al cargar historial:', error);
@@ -35,13 +30,18 @@
             await this.loadHistory();
         }
         if (this.open) {
-            this.$nextTick(() => {
+            this.scrollToBottom();
+        }
+    },
+    scrollToBottom() {
+        this.$nextTick(() => {
+            setTimeout(() => {
                 const container = document.querySelector('#chatMessages');
                 if (container) {
                     container.scrollTop = container.scrollHeight;
                 }
-            });
-        }
+            }, 100);
+        });
     }
 }" x-cloak class="fixed bottom-4 right-4 z-50">
     {{-- Botón flotante para abrir el chat --}}
@@ -95,7 +95,7 @@
                 <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                     <div :class="msg.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
                         <template x-if="msg.role === 'assistant'">
-                            <span><strong>ElSuper:</strong> </span>
+                            <span><strong>D.AI-Step:</strong> </span>
                         </template>
                         <span x-html="escapeHtml(msg.content)"></span>
                     </div>
@@ -156,6 +156,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 content: inputText,
                 timestamp: new Date().toISOString()
             });
+            // Scroll automático después de que Alpine actualice el DOM
+            alpineData.scrollToBottom();
         } else {
             // Fallback: agregar directamente al DOM
             messagesContainer.innerHTML += `
@@ -165,10 +167,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 </div>
             `;
+            // Scroll automático en fallback
+            setTimeout(() => {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 50);
         }
-        
-        // Mover scroll del chat
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
         
         // Limpiar input
         inputElement.value = '';
@@ -181,18 +184,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 timestamp: new Date().toISOString(),
                 typing: true
             });
+            // Scroll automático después de que Alpine actualice el DOM
+            alpineData.scrollToBottom();
         } else {
             messagesContainer.innerHTML += `
                 <div class="flex justify-start">
                     <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
-                        <span class="italic">ElSuper: Escribiendo...</span>
+                        <span class="italic">D.AI-Step: Escribiendo...</span>
                     </div>
                 </div>
             `;
+            // Scroll automático en fallback
+            setTimeout(() => {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 50);
         }
-        
-        // Mover scroll del chat
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
         // Producir respuesta de la IA
         try {
@@ -221,8 +227,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     content: data.reply || data.error || 'Lo siento, hubo un error.',
                     timestamp: new Date().toISOString()
                 });
+                // Scroll automático después de agregar la respuesta
+                alpineData.scrollToBottom();
                 // Recargar historial completo desde sesión para mantener sincronización
                 await alpineData.loadHistory();
+                // Scroll automático después de recargar historial
+                alpineData.scrollToBottom();
             } else {
                 // Fallback: manipulación directa del DOM
                 const typingMessage = messagesContainer.querySelector('.italic');
@@ -232,10 +242,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 messagesContainer.innerHTML += `
                     <div class="flex justify-start">
                         <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
-                            <strong>ElSuper:</strong> ${escapeHtml(data.reply || data.error || 'Lo siento, hubo un error.')}
+                            <strong>D.AI-Step:</strong> ${escapeHtml(data.reply || data.error || 'Lo siento, hubo un error.')}
                         </div>
                     </div>
                 `;
+                // Scroll automático en fallback
+                setTimeout(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 50);
             }
 
         } catch (error) {
@@ -253,6 +267,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     timestamp: new Date().toISOString(),
                     error: true
                 });
+                // Scroll automático después de agregar el error
+                alpineData.scrollToBottom();
             } else {
                 const typingMessage = messagesContainer.querySelector('.italic');
                 if (typingMessage) {
@@ -265,11 +281,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                     </div>
                 `;
+                // Scroll automático en fallback
+                setTimeout(() => {
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 50);
             }
         }
-
-        // Mover scroll del chat
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
     };
 
     // Función para escapar HTML
@@ -292,3 +309,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
