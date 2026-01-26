@@ -1,59 +1,289 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MyShop - E-commerce con Chatbot AI
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web e-commerce desarrollada con Laravel 12 que incluye un sistema completo de gestión de productos, carrito de compras, lista de deseos y un chatbot inteligente integrado con OpenAI.
 
-## About Laravel
+## 🚀 Características
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Funcionalidades Principales
+- **Catálogo de Productos**: Visualización de productos con categorías y ofertas
+- **Carrito de Compras**: Sistema de carrito con gestión de cantidades
+- **Lista de Deseos**: Guardar productos favoritos para más tarde
+- **Sistema de Ofertas**: Productos con descuentos y promociones
+- **Chatbot Inteligente**: Asistente virtual con IA usando OpenAI Assistants API
+- **Panel de Administración**: Gestión completa de productos (CRUD)
+- **Autenticación de Usuarios**: Sistema de registro, login y gestión de perfiles
+- **Diseño Responsive**: Interfaz adaptada para móviles, tablets y desktop
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Seguridad
+- Protección CSRF en todos los formularios
+- Autenticación con Laravel Breeze
+- Sistema de roles (Usuario/Administrador)
+- Validación de datos en múltiples capas
+- Rate limiting en formularios
+- Sanitización de entrada de datos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 📋 Requisitos
 
-## Learning Laravel
+- **PHP**: >= 8.2
+- **Composer**: Última versión
+- **Node.js**: >= 18.x
+- **NPM**: Última versión
+- **Base de datos**: MySQL 8.0+, PostgreSQL, SQLite o MariaDB
+- **OpenAI API Key**: Para el funcionamiento del chatbot (opcional)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🛠️ Instalación
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. Clonar el repositorio
 
-## Laravel Sponsors
+```bash
+git clone <url-del-repositorio>
+cd MyShopJuandeGaray-agregarResponsive
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 2. Instalar dependencias de PHP
 
-### Premium Partners
+```bash
+composer install
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 3. Configurar el entorno
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Configurar la base de datos
 
-## Code of Conduct
+Edita el archivo `.env` y configura tu base de datos:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nombre_de_tu_base_de_datos
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
+```
 
-## Security Vulnerabilities
+### 5. Ejecutar migraciones y seeders
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+php artisan db:seed
+```
 
-## License
+### 6. Instalar dependencias de Node.js
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+npm install
+```
+
+### 7. Compilar assets
+
+```bash
+npm run build
+```
+
+O para desarrollo con hot-reload:
+
+```bash
+npm run dev
+```
+
+### 8. Configurar OpenAI (Opcional)
+
+Si quieres usar el chatbot, añade en tu `.env`:
+
+```env
+OPENAI_API_KEY=tu_api_key_de_openai
+OPENAI_ASSISTANT_ID=tu_assistant_id
+```
+
+### 9. Crear enlace simbólico para storage
+
+```bash
+php artisan storage:link
+```
+
+### 10. Iniciar el servidor
+
+```bash
+php artisan serve
+```
+
+La aplicación estará disponible en `http://localhost:8000`
+
+## 🐳 Instalación con Docker (Laravel Sail)
+
+Si prefieres usar Docker:
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan db:seed
+```
+
+## 📁 Estructura del Proyecto
+
+```
+MyShopJuandeGaray-agregarResponsive/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/      # Controladores MVC
+│   │   ├── Middleware/       # Middleware personalizado
+│   │   └── Requests/         # Validación de formularios
+│   ├── Models/               # Modelos Eloquent
+│   ├── Mail/                 # Clases de email
+│   └── View/Components/      # Componentes Blade
+├── database/
+│   ├── migrations/           # Migraciones de BD
+│   ├── seeders/              # Seeders de datos
+│   └── factories/            # Factories para testing
+├── resources/
+│   ├── views/                # Vistas Blade
+│   ├── css/                  # Estilos CSS
+│   └── js/                   # JavaScript
+├── routes/
+│   ├── web.php               # Rutas web
+│   └── auth.php              # Rutas de autenticación
+└── public/                   # Archivos públicos
+```
+
+## 🎨 Tecnologías Utilizadas
+
+### Backend
+- **Laravel 12**: Framework PHP
+- **PHP 8.2+**: Lenguaje de programación
+- **Eloquent ORM**: ORM para base de datos
+- **Laravel Breeze**: Autenticación
+- **OpenAI PHP Laravel**: Integración con OpenAI
+
+### Frontend
+- **Blade Templates**: Motor de plantillas
+- **Tailwind CSS**: Framework CSS
+- **Alpine.js**: Framework JavaScript ligero
+- **Vite**: Build tool para assets
+
+### Herramientas de Desarrollo
+- **Laravel Telescope**: Debugging y profiling
+- **Laravel Pint**: Code formatter
+- **PHPUnit**: Testing
+- **PHPStan**: Análisis estático
+
+## 🔐 Usuarios por Defecto
+
+Después de ejecutar los seeders, se crean usuarios de ejemplo:
+
+- **Usuario Administrador**: 
+  - Email: `admin@example.com`
+  - Password: `password`
+  
+- **Usuario Normal**: 
+  - Email: `user@example.com`
+  - Password: `password`
+
+## 🚦 Uso
+
+### Rutas Principales
+
+- `/` - Página principal
+- `/products` - Catálogo de productos
+- `/products/{id}` - Detalle de producto
+- `/categories` - Categorías
+- `/offers` - Ofertas disponibles
+- `/cart` - Carrito de compras
+- `/wishlist` - Lista de deseos (requiere autenticación)
+- `/dashboard` - Panel de usuario (requiere autenticación)
+- `/admin/products` - Panel de administración (requiere admin)
+- `/contact` - Formulario de contacto
+
+### Funcionalidades del Chatbot
+
+El chatbot está disponible en todas las páginas públicas como un widget flotante. Para usarlo:
+
+1. Haz clic en el botón del chatbot (esquina inferior derecha)
+2. Escribe tu pregunta
+3. El asistente responderá usando IA
+
+**Nota**: Requiere configuración de OpenAI API para funcionar.
+
+## 🧪 Testing
+
+Ejecutar tests:
+
+```bash
+php artisan test
+```
+
+O con coverage:
+
+```bash
+php artisan test --coverage
+```
+
+## 📝 Scripts Disponibles
+
+### Composer
+- `composer setup` - Instalación completa del proyecto
+- `composer dev` - Iniciar entorno de desarrollo
+- `composer test` - Ejecutar tests
+
+### NPM
+- `npm run dev` - Compilar assets en modo desarrollo
+- `npm run build` - Compilar assets para producción
+
+## 🔧 Configuración Adicional
+
+### Email
+
+Para configurar el envío de emails, edita `.env`:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=tu_usuario
+MAIL_PASSWORD=tu_contraseña
+MAIL_FROM_ADDRESS=noreply@tudominio.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+### Sesiones
+
+Las sesiones están configuradas para usar base de datos por defecto. Asegúrate de haber ejecutado las migraciones.
+
+### Storage
+
+Las imágenes de productos se guardan en `storage/app/public/products/`. El enlace simbólico debe estar creado para que sean accesibles públicamente.
+
+## 🐛 Troubleshooting
+
+### Problemas Comunes
+
+**Error: "Class 'App\Http\Controllers\Controller' not found"**
+```bash
+composer dump-autoload
+```
+
+**Error: "Storage link not found"**
+```bash
+php artisan storage:link
+```
+
+**Error: "CSRF token mismatch"**
+- Asegúrate de que el meta tag CSRF está en el layout
+- Verifica que las cookies están habilitadas
+
+**Chatbot no funciona**
+- Verifica que `OPENAI_API_KEY` está configurada en `.env`
+- Comprueba que `OPENAI_ASSISTANT_ID` es correcto
+- Revisa los logs en `storage/logs/laravel.log`
+
+
+## 👥 Autor
+
+César Ferrando Pastor
+Desarrollado como proyecto de fin de ciclo (DAW-2)
+
+

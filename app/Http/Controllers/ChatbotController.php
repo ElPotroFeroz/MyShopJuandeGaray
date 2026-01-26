@@ -50,6 +50,12 @@ class ChatbotController extends Controller
      */
     private function saveMessage(string $role, string $content): void
     {
+        // Validar que el contenido no esté vacío o sea null/undefined
+        $content = trim((string) $content);
+        if (empty($content)) {
+            return; // No guardar mensajes vacíos
+        }
+        
         $userId = $this->getUserId();
         $sessionKey = "chatbot.messages.{$userId}";
         
@@ -75,6 +81,20 @@ class ChatbotController extends Controller
             $userId = $this->getUserId();
             $sessionKey = "chatbot.messages.{$userId}";
             $messages = session($sessionKey, []);
+
+             // Filtrar mensajes con contenido inválido o undefined
+            $messages = collect($messages)->filter(function ($msg) {
+                return isset($msg['role']) && 
+                       isset($msg['content']) && 
+                       $msg['content'] !== null && 
+                       $msg['content'] !== 'undefined' &&
+                       trim((string) $msg['content']) !== '';
+            })->values()->toArray();
+
+            // Guardar el historial limpio de vuelta a la sesión
+            if (count($messages) !== count(session($sessionKey, []))) {
+                session([$sessionKey => $messages]);
+            }
 
             return response()->json([
                 'history' => $messages,
@@ -152,7 +172,7 @@ class ChatbotController extends Controller
 
             // Esperar a que la ejecución se complete
             $attempts = 0;
-            $maxAttempts = 12;
+            $maxAttempts = 15;
 
             while ($runStatus !== 'completed' && $attempts < $maxAttempts) {
                 sleep(2);

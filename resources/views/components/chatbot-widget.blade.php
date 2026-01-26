@@ -15,7 +15,15 @@
             });
             const data = await response.json();
             if (data.history && data.history.length > 0) {
-                this.messages = data.history;
+                // Filtrar y validar mensajes para asegurar que tienen contenido válido
+                this.messages = data.history.filter(msg => {
+                    return msg && 
+                           msg.role && 
+                           msg.content !== null && 
+                           msg.content !== undefined && 
+                           String(msg.content).trim() !== '' &&
+                           String(msg.content).trim() !== 'undefined';
+                });
                 this.scrollToBottom();
             }
         } catch (error) {
@@ -86,18 +94,13 @@
                     <p>Cargando conversación...</p>
                 </div>
             </template>
-            <template x-if="!loadingHistory && messages.length === 0">
-                <div class="text-center text-gray-500 text-sm py-4">
-                    <p>¡Hola! ¿En qué puedo ayudarte hoy?</p>
-                </div>
-            </template>
             <template x-for="(msg, index) in messages" :key="index">
                 <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                     <div :class="msg.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
                         <template x-if="msg.role === 'assistant'">
                             <span><strong>D.AI-Step:</strong> </span>
                         </template>
-                        <span x-html="escapeHtml(msg.content)"></span>
+                        <span x-html="escapeHtml(msg.content && msg.content !== 'undefined' ? msg.content : '')"></span>
                     </div>
                 </div>
             </template>
@@ -216,6 +219,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const data = await response.json();
 
+            // Validar y obtener el contenido de la respuesta
+            const replyContent = (data && (data.reply || data.error)) ? String(data.reply || data.error) : 'Lo siento, hubo un error.';
+
             // Remover indicador de "escribiendo" y agregar respuesta
             if (alpineData && alpineData.messages) {
                 const typingIndex = alpineData.messages.findIndex(m => m.typing);
@@ -224,14 +230,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 alpineData.messages.push({
                     role: 'assistant',
-                    content: data.reply || data.error || 'Lo siento, hubo un error.',
+                    content: replyContent,
                     timestamp: new Date().toISOString()
                 });
                 // Scroll automático después de agregar la respuesta
-                alpineData.scrollToBottom();
-                // Recargar historial completo desde sesión para mantener sincronización
-                await alpineData.loadHistory();
-                // Scroll automático después de recargar historial
                 alpineData.scrollToBottom();
             } else {
                 // Fallback: manipulación directa del DOM
@@ -242,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 messagesContainer.innerHTML += `
                     <div class="flex justify-start">
                         <div class="bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs">
-                            <strong>D.AI-Step:</strong> ${escapeHtml(data.reply || data.error || 'Lo siento, hubo un error.')}
+                            <strong>D.AI-Step:</strong> ${escapeHtml(replyContent)}
                         </div>
                     </div>
                 `;
@@ -291,8 +293,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Función para escapar HTML
     function escapeHtml(text) {
+        if (text === null || text === undefined) {
+            return '';
+        }
         const div = document.createElement('div');
-        div.textContent = text;
+        div.textContent = String(text);
         return div.innerHTML;
     }
 
@@ -309,4 +314,3 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-

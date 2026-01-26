@@ -18,9 +18,9 @@
             <div>
                 <h6 class="font-bold mb-4">Contacto</h6>
                 <ul class="space-y-2 text-gray-400">
-                    <li>📞 Teléfono de contacto</li>
-                    <li>📧 Email de contacto</li>
-                    <li>🕒 Horario de atención</li>
+                    <li>📞 +34 673892671</li>
+                    <li>📧 Email: digitalaistep@gmail.com o a través de la pagina de Contacto</li>
+                    <li>🕒 Horario: de lunes a viernes de 8:00 a 21:00 y los sábados de 9:00 a 15:00</li>
                 </ul>
             </div>
         </div>
