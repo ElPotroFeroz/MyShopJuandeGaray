@@ -48,14 +48,39 @@ class ChatbotController extends Controller
     /**
      * Guardar mensaje en la sesión (limitado a últimos 10 mensajes)
      */
+    /**
+     * Extraer el texto de la respuesta del asistente de forma segura.
+     * La API puede devolver content con varios bloques o tipos (text, image_file, etc.).
+     */
+    private function extractReplyFromMessage(array $message): string
+    {
+        $fallback = 'Lo siento, no pude generar una respuesta.';
+        if (empty($message['content']) || ! is_array($message['content'])) {
+            return $fallback;
+        }
+        $parts = [];
+        foreach ($message['content'] as $block) {
+            if (isset($block['type']) && $block['type'] === 'text' && isset($block['text']['value'])) {
+                $v = trim((string) $block['text']['value']);
+                if ($v !== '' && strtolower($v) !== 'undefined') {
+                    $parts[] = $v;
+                }
+            }
+        }
+        $reply = implode("\n", $parts);
+        if ($reply === '' || strtolower($reply) === 'undefined') {
+            return $fallback;
+        }
+        return $reply;
+    }
+
     private function saveMessage(string $role, string $content): void
     {
-        // Validar que el contenido no esté vacío o sea null/undefined
         $content = trim((string) $content);
-        if (empty($content)) {
-            return; // No guardar mensajes vacíos
+        if ($content === '' || strtolower($content) === 'undefined') {
+            return;
         }
-        
+
         $userId = $this->getUserId();
         $sessionKey = "chatbot.messages.{$userId}";
         
@@ -82,17 +107,17 @@ class ChatbotController extends Controller
             $sessionKey = "chatbot.messages.{$userId}";
             $messages = session($sessionKey, []);
 
-             // Filtrar mensajes con contenido inválido o undefined
+            // Filtrar mensajes con contenido inválido, null o "undefined"
+            $originalCount = count($messages);
             $messages = collect($messages)->filter(function ($msg) {
-                return isset($msg['role']) && 
-                       isset($msg['content']) && 
-                       $msg['content'] !== null && 
-                       $msg['content'] !== 'undefined' &&
-                       trim((string) $msg['content']) !== '';
+                if (! isset($msg['role'], $msg['content'])) {
+                    return false;
+                }
+                $c = trim((string) $msg['content']);
+                return $c !== '' && strtolower($c) !== 'undefined';
             })->values()->toArray();
 
-            // Guardar el historial limpio de vuelta a la sesión
-            if (count($messages) !== count(session($sessionKey, []))) {
+            if (count($messages) !== $originalCount) {
                 session([$sessionKey => $messages]);
             }
 
@@ -225,9 +250,9 @@ class ChatbotController extends Controller
             });
 
             $latestMessage = reset($assistantMessages);
-            $reply = $latestMessage['content'][0]['text']['value'] ?? 'Lo siento, no pude generar una respuesta.';
+            $reply = $this->extractReplyFromMessage($latestMessage);
 
-            // Guardar respuesta del asistente en la sesión
+            // Guardar respuesta del asistente en la sesión (solo si es válida)
             $this->saveMessage('assistant', $reply);
 
             Log::info("Respuesta del asistente: {$reply}");

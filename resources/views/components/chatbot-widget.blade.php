@@ -2,7 +2,18 @@
 <div x-data="{ 
     open: false,
     messages: [],
+    displayMessages: [],
     loadingHistory: false,
+    syncDisplayMessages() {
+        const valid = (this.messages || []).filter(m => 
+            m && typeof m === 'object' && 
+            (m.role === 'user' || m.role === 'assistant') &&
+            m.content != null && 
+            String(m.content).trim() !== '' && 
+            String(m.content).trim().toLowerCase() !== 'undefined'
+        );
+        this.displayMessages = valid;
+    },
     async loadHistory() {
         if (this.messages.length > 0 || this.loadingHistory) return;
         this.loadingHistory = true;
@@ -14,16 +25,15 @@
                 }
             });
             const data = await response.json();
-            if (data.history && data.history.length > 0) {
-                // Filtrar y validar mensajes para asegurar que tienen contenido válido
+            if (data.history && Array.isArray(data.history)) {
                 this.messages = data.history.filter(msg => {
-                    return msg && 
-                           msg.role && 
-                           msg.content !== null && 
-                           msg.content !== undefined && 
-                           String(msg.content).trim() !== '' &&
-                           String(msg.content).trim() !== 'undefined';
+                    if (!msg || typeof msg !== 'object' || !msg.role) return false;
+                    const c = msg.content;
+                    if (c == null) return false;
+                    const s = String(c).trim();
+                    return s !== '' && s.toLowerCase() !== 'undefined';
                 });
+                this.syncDisplayMessages();
                 this.scrollToBottom();
             }
         } catch (error) {
@@ -94,13 +104,13 @@
                     <p>Cargando conversación...</p>
                 </div>
             </template>
-            <template x-for="(msg, index) in messages" :key="index">
-                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+            <template x-for="(msg, index) in displayMessages" :key="'chat-'+index+'-'+(msg.timestamp||index)">
+                <div x-show="msg && msg.role && msg.content != null" :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                     <div :class="msg.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
                         <template x-if="msg.role === 'assistant'">
                             <span><strong>D.AI-Step:</strong> </span>
                         </template>
-                        <span x-html="escapeHtml(msg.content && msg.content !== 'undefined' ? msg.content : '')"></span>
+                        <span x-text="msg.content || ''"></span>
                     </div>
                 </div>
             </template>
@@ -159,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 content: inputText,
                 timestamp: new Date().toISOString()
             });
-            // Scroll automático después de que Alpine actualice el DOM
+            if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
             alpineData.scrollToBottom();
         } else {
             // Fallback: agregar directamente al DOM
@@ -187,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 timestamp: new Date().toISOString(),
                 typing: true
             });
-            // Scroll automático después de que Alpine actualice el DOM
+            if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
             alpineData.scrollToBottom();
         } else {
             messagesContainer.innerHTML += `
@@ -219,8 +229,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const data = await response.json();
 
-            // Validar y obtener el contenido de la respuesta
-            const replyContent = (data && (data.reply || data.error)) ? String(data.reply || data.error) : 'Lo siento, hubo un error.';
+            // Validar y obtener el contenido de la respuesta (evitar null/undefined o string "undefined")
+            let replyContent = (data && (data.reply ?? data.error) != null) ? String(data.reply ?? data.error) : '';
+            if (replyContent.trim() === '' || replyContent.trim().toLowerCase() === 'undefined') {
+                replyContent = 'Lo siento, hubo un error.';
+            }
 
             // Remover indicador de "escribiendo" y agregar respuesta
             if (alpineData && alpineData.messages) {
@@ -233,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     content: replyContent,
                     timestamp: new Date().toISOString()
                 });
-                // Scroll automático después de agregar la respuesta
+                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
                 alpineData.scrollToBottom();
             } else {
                 // Fallback: manipulación directa del DOM
@@ -269,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     timestamp: new Date().toISOString(),
                     error: true
                 });
-                // Scroll automático después de agregar el error
+                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
                 alpineData.scrollToBottom();
             } else {
                 const typingMessage = messagesContainer.querySelector('.italic');
