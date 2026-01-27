@@ -61,7 +61,7 @@
             }, 100);
         });
     }
-}" x-cloak class="fixed bottom-4 right-4 z-50">
+}" x-cloak id="chatbot-widget-root" class="fixed bottom-4 right-4 z-50">
     {{-- Botón flotante para abrir el chat --}}
     <button 
         type="button"
@@ -104,13 +104,13 @@
                     <p>Cargando conversación...</p>
                 </div>
             </template>
-            <template x-for="(msg, index) in displayMessages" :key="'chat-'+index+'-'+(msg.timestamp||index)">
-                <div x-show="msg && msg.role && msg.content != null" :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
-                    <div :class="msg.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
-                        <template x-if="msg.role === 'assistant'">
+            <template x-for="(item, index) in displayMessages" :key="'chat-'+index">
+                <div :class="item.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div :class="item.role === 'user' ? 'bg-primary-600 text-white rounded-lg px-4 py-2 max-w-xs' : 'bg-gray-200 text-gray-700 rounded-lg px-4 py-2 max-w-xs'">
+                        <template x-if="item.role === 'assistant'">
                             <span><strong>D.AI-Step:</strong> </span>
                         </template>
-                        <span x-text="msg.content || ''"></span>
+                        <span x-text="item.content || ''"></span>
                     </div>
                 </div>
             </template>
@@ -150,9 +150,13 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('userId', userId);
     }
 
-    // Obtener referencia al componente Alpine
+    // Obtener referencia al componente Alpine del chatbot (evitar otro [x-data] de la página)
     const getAlpineData = () => {
-        return Alpine.$data(document.querySelector('[x-data]'));
+        const root = document.getElementById('chatbot-widget-root');
+        if (root && typeof Alpine !== 'undefined' && Alpine.$data) {
+            return Alpine.$data(root);
+        }
+        return (typeof Alpine !== 'undefined' && Alpine.$data) ? Alpine.$data(document.querySelector('[x-data]')) : null;
     };
 
     const sendMessage = async () => {
@@ -169,8 +173,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 content: inputText,
                 timestamp: new Date().toISOString()
             });
-            if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
-            alpineData.scrollToBottom();
+            const syncAndScroll = () => {
+                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
+                if (typeof alpineData.scrollToBottom === 'function') alpineData.scrollToBottom();
+            };
+            alpineData.$nextTick ? alpineData.$nextTick(syncAndScroll) : syncAndScroll();
         } else {
             // Fallback: agregar directamente al DOM
             messagesContainer.innerHTML += `
@@ -197,8 +204,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 timestamp: new Date().toISOString(),
                 typing: true
             });
-            if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
-            alpineData.scrollToBottom();
+            const syncAndScroll = () => {
+                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
+                if (typeof alpineData.scrollToBottom === 'function') alpineData.scrollToBottom();
+            };
+            alpineData.$nextTick ? alpineData.$nextTick(syncAndScroll) : syncAndScroll();
         } else {
             messagesContainer.innerHTML += `
                 <div class="flex justify-start">
@@ -246,8 +256,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     content: replyContent,
                     timestamp: new Date().toISOString()
                 });
-                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
-                alpineData.scrollToBottom();
+                const syncAndScroll = () => {
+                    if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
+                    if (typeof alpineData.scrollToBottom === 'function') alpineData.scrollToBottom();
+                };
+                alpineData.$nextTick ? alpineData.$nextTick(syncAndScroll) : syncAndScroll();
             } else {
                 // Fallback: manipulación directa del DOM
                 const typingMessage = messagesContainer.querySelector('.italic');
@@ -282,8 +295,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     timestamp: new Date().toISOString(),
                     error: true
                 });
-                if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
-                alpineData.scrollToBottom();
+                const syncAndScroll = () => {
+                    if (typeof alpineData.syncDisplayMessages === 'function') alpineData.syncDisplayMessages();
+                    if (typeof alpineData.scrollToBottom === 'function') alpineData.scrollToBottom();
+                };
+                alpineData.$nextTick ? alpineData.$nextTick(syncAndScroll) : syncAndScroll();
             } else {
                 const typingMessage = messagesContainer.querySelector('.italic');
                 if (typingMessage) {
